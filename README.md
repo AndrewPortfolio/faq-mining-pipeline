@@ -188,9 +188,9 @@ pynndescent; numpy is unchanged).
 2. `python src/cluster.py` — defaults gave 204 clusters with 32.1% noise (~25 s, including the map's UMAP run)
 3. `data/clusters/clusters.html` shows the overview of the clusters and `data/clusters/report.txt` contains what each cluster says
 
-[![FAQ clusters: the 20 biggest clusters and a map of every chunk](docs/clusters.png)](https://andrewportfolio.github.io/faq-mining-pipeline/clusters.html)
+[![FAQ mining results: what 29,000 emails were about, with a labeled map of every client message](docs/preview.png)](https://andrewportfolio.github.io/faq-mining-pipeline/)
 
-*Click the image for the interactive version: hover or click a cluster on the map, or open the table of all clusters.*
+*Click the image for the interactive results page: every cluster has a hand-checked label and theme, and the noise is set apart rather than hidden. `faq_mining/pipelines/showcase.py` builds it from `docs/cluster_labels.csv`.*
 
 
 ## Stage 4: Noise Triage
