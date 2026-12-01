@@ -104,24 +104,7 @@ button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--series-1); }
 .step-label { display: block; margin-top: 2px; font-weight: 600; }
 .step-note { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 12.5px; line-height: 1.35; }
 
-/* FAQ cards: only shown once docs/faqs.csv has rows */
-.faqs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-.faq {
-  padding: 14px;
-  background: var(--page);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-align: left;
-  cursor: pointer;
-}
-.faq:hover { background: var(--hover); }
-.faq.selected { border-color: var(--series-1); background: var(--series-1-soft); }
-.faq:disabled { cursor: default; }
-.faq-q { display: block; font-weight: 600; }
-.faq-meta { display: block; margin-top: 6px; color: var(--text-secondary); font-size: 12.5px; }
-.faq-clusters { display: block; margin-top: 4px; color: var(--text-muted); font-size: 12.5px; }
-
-/* Theme bars: one series, so every bar is slot 1 and its value sits at the tip */
+/* FAQ and theme bars: one series, so every bar is slot 1 and its value sits at the tip */
 .bars { display: grid; gap: 4px; }
 .bar-row {
   display: grid;
@@ -146,8 +129,13 @@ button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--series-1); }
 .has-selection .bar-row:not(.selected) .bar { opacity: 0.35; }
 @media (max-width: 600px) { .bar-row { grid-template-columns: 1fr; gap: 6px; } }
 
-/* Map */
-.status { min-height: 1.45em; margin: 0 0 8px; color: var(--text-secondary); font-size: 13px; }
+/* Map: a toolbar picks which labels show, so the FAQs, business ops and noise never crowd one view */
+.map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; }
+.toolbar { display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--page); }
+.toolbar button { padding: 5px 12px; border: 0; border-radius: 6px; background: none; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.toolbar button:hover { background: var(--hover); }
+.toolbar button[aria-pressed="true"] { background: var(--series-1-soft); box-shadow: inset 0 0 0 1px var(--series-1); font-weight: 600; }
+.status { min-height: 1.45em; margin: 0; color: var(--text-secondary); font-size: 13px; }
 .map-wrap { position: relative; }
 canvas { display: block; width: 100%; cursor: crosshair; touch-action: manipulation; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--text-secondary); font-size: 12.5px; }
@@ -226,7 +214,7 @@ td button:hover { text-decoration-color: currentColor; }
 html.preview, html.preview body { height: 100%; overflow: hidden; }
 html.preview main {
   display: grid;
-  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 13fr);
   gap: 28px;
   align-items: center;
   max-width: none;
@@ -236,7 +224,7 @@ html.preview main {
 html.preview main > :not(.hero):not(#map-card) { display: none; }
 html.preview h1 { font-size: 34px; }
 html.preview .lede { font-size: 15px; }
-/* the card keeps the start and the end of the pipeline: emails, clusters, real topics (and FAQs once they exist) */
+/* the card keeps the start and the end of the pipeline: emails, clusters and FAQs */
 html.preview .steps { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin-top: 22px; }
 html.preview .step:nth-child(2), html.preview .step:nth-child(4), html.preview .step-note { display: none; }
 html.preview #map-card { margin: 0; padding: 10px; }
@@ -246,28 +234,35 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
 <body class="viz-root">
 <main>
   <header class="hero">
-    <p class="eyebrow">FAQ mining · a lion &amp; dragon dance business's inbox</p>
+    <p class="eyebrow">FAQ mining · a lion dance business's inbox</p>
     <h1>__TITLE__</h1>
     <p class="lede" id="lede"></p>
     <ol class="steps" id="steps" aria-label="From inbox to topics"></ol>
   </header>
 
   <section class="card" id="faq-card" aria-labelledby="faq-title" hidden>
-    <h2 id="faq-title">The questions worth a ready-made answer</h2>
-    <p class="hint">Each FAQ came from one or more clusters. Click one to see where it sits on the map.</p>
-    <div class="faqs" id="faqs"></div>
+    <h2 id="faq-title">The FAQs</h2>
+    <p class="hint">Client messages behind each one. Click to see it on the map.</p>
+    <div class="bars" id="faqs"></div>
   </section>
 
   <section class="card" aria-labelledby="themes-title">
     <h2 id="themes-title">What clients write about</h2>
-    <p class="hint">Real topics only, grouped into themes, with how many client messages each holds. Click a theme to see it on the map.</p>
+    <p class="hint" id="themes-hint"></p>
     <div class="bars" id="bars"></div>
   </section>
 
   <section class="card" id="map-card" aria-labelledby="map-title">
     <h2 id="map-title">Every client message, mapped</h2>
-    <p class="hint">Each dot is a message. Messages that say similar things sit close together, and the dense patches are the clusters. Hover or tap a dot to see its cluster.</p>
-    <p class="status" id="status" aria-live="polite"></p>
+    <p class="hint">Each dot is a message, and similar messages sit together. Hover or tap a dot for details.</p>
+    <div class="map-controls">
+      <div class="toolbar" role="group" aria-label="Labels on the map">
+        <button type="button" data-view="faq">FAQs</button>
+        <button type="button" data-view="ops">Business ops</button>
+        <button type="button" data-view="noise">Noise</button>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+    </div>
     <div class="map-wrap">
       <canvas id="map" role="img" aria-label="Map of every client message, grouped into clusters. The table of all clusters below lists the same information."></canvas>
       <div class="tip" id="tip" role="tooltip"></div>
@@ -275,9 +270,9 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     <div class="legend">
       <span><span class="key" style="background: var(--series-1)"></span>Highlighted</span>
       <span><span class="key" style="background: var(--dot)"></span>Other topics</span>
-      <span><span class="key" style="background: var(--dot-noise)"></span>Noise clusters and one-off messages</span>
+      <span><span class="key" style="background: var(--dot-noise)"></span>Noise and one-off messages</span>
     </div>
-    <p class="note">The map is its own 2-D projection of the space the clusters were found in, so distances between clusters are rough. Labels sit on the biggest clusters; the rest are in the table below.</p>
+    <p class="note">Only nearness matters: the axes have no meaning, and distances between clusters are rough.</p>
   </section>
 
   <section class="card" aria-labelledby="noise-title">
@@ -289,11 +284,11 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   <details class="card">
     <summary>How it works</summary>
     <ol class="method">
-      <li><b>Extract.</b> A 25 GB Gmail Takeout export becomes one row per email. Spam, marketing mail and duplicates are dropped.</li>
-      <li><b>Redact.</b> Presidio, plus custom recognizers and deny-lists, flags names, email addresses, phone numbers, addresses and venues. Every flagged span was reviewed by hand before anything was embedded.</li>
-      <li><b>Embed.</b> Client messages are split into ~300-word chunks and embedded locally with nomic-embed-text through Ollama. A tenth of all threads is held out, never embedded, as unseen test data.</li>
-      <li><b>Cluster.</b> UMAP squeezes the 768-dimension vectors into 5, and HDBSCAN finds the dense groups without being told how many to look for. Messages that fit no group stay unclustered instead of being forced into one.</li>
-      <li><b>Triage and label.</b> Rules skip clusters made mostly of confidentiality footers, form templates or another language. Every cluster was then read and given a hand-checked label and theme, which is where the rest of the noise was caught.</li>
+      <li><b>Extract.</b> A 25 GB Gmail export becomes one row per email, minus spam and duplicates.</li>
+      <li><b>Redact.</b> Presidio and custom recognizers remove names, contact details, addresses and venues, checked by hand before embedding.</li>
+      <li><b>Embed.</b> ~300-word chunks, embedded locally with nomic-embed-text via Ollama. 10% of threads are held out as test data.</li>
+      <li><b>Cluster.</b> UMAP cuts 768 dimensions to 5, and HDBSCAN finds the dense groups without being told how many.</li>
+      <li><b>Triage and label.</b> Rules skip footer, template and non-English clusters, and every cluster gets a hand-checked label.</li>
     </ol>
     <p class="settings" id="settings"></p>
     <p class="note">Code, tests and a stage-by-stage write-up: <a href="https://github.com/AndrewPortfolio/faq-mining-pipeline">github.com/AndrewPortfolio/faq-mining-pipeline</a></p>
@@ -312,7 +307,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   </details>
 
   <footer class="footer">
-    <p>Privacy: this page holds counts and plain-language labels only. No message text, names or contact details, and none of the messages' own keywords.</p>
+    <p>Privacy: counts and hand-written labels only. No message text, names or contact details.</p>
     <p>Built by Andrew Pham · <a href="https://github.com/AndrewPortfolio/faq-mining-pipeline">Source on GitHub</a></p>
   </footer>
 </main>
@@ -330,13 +325,17 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   if (["dark", "light"].includes(params.get("theme"))) document.documentElement.dataset.theme = params.get("theme");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const BASE_LABELS = 16;            // topic labels on the map before anything is selected, at full width
-  const NOISE_LABELS = 7;            // muted notes on the biggest kinds of noise, at full width
-  const NOISE_SHOWN = 6;             // kinds of noise listed per group before the rest fold away
+  const MAX_LABELS = 10;             // labels in the business ops and noise views, biggest first
+  const NOISE_SHOWN = 4;             // kinds of noise listed per group before the rest fold away
   const HIT_RADIUS = 14;             // px: the pointer only has to be closest, not dead-centre
   const CELL = 16;
+  const SAME_LABEL_GAP = 60;         // px: an FAQ split over two touching clusters gets one label, not two stacked
+  const SIDE_ROOM = 100;             // px of empty map either side of the dots before a view's labels line up there
   const LABEL_FONT = "600 12px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  const NOTE_FONT = "italic 500 11.5px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  // Where a label tries to go, in order, as [side, dy]: on its cluster, just above or below, beside it (side -1 is
+  // left, 1 right), then further out. A selection keeps to the first three, so a big theme stays uncluttered
+  const NEAR = [[0, 0], [0, -16], [0, 16]];
+  const SPOTS = [...NEAR, [1, 0], [-1, 0], [0, -32], [0, 32], [1, -18], [-1, -18], [1, 18], [-1, 18], [0, -48], [0, 48]];
 
   const byId = (id) => document.getElementById(id);
   const make = (tag, cls, text) => {
@@ -354,8 +353,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   const isNoise = (c) => themes[c.theme].kind === "noise";
   const listNodes = (nodes) =>
     nodes.flatMap((node, i) => (i === 0 ? [node] : [document.createTextNode(i === nodes.length - 1 ? " and " : ", "), node]));
-  const caughtTag = (c) =>
-    ({ rule: `Triage rule: ${c.rule}`, flagged: "Flagged by triage, confirmed by hand", hand: "Caught by hand" })[c.caught] || "";
+  const caughtTag = (c) => ({ rule: `Rule: ${c.rule}`, flagged: "Flagged by triage", hand: "Caught by hand" })[c.caught] || "";
 
   const byCluster = new Map(clusters.map((c) => [c.id, c]));
   const topics = clusters.filter((c) => !isNoise(c));
@@ -366,12 +364,23 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     .filter((t) => t.kind === "topic" && t.n_clusters)
     .sort((a, b) => b.n_chunks - a.n_chunks);
 
-  // What's blue before anything is selected: the FAQs once they exist, until then every real topic
-  const faqIds = new Set(clusters.filter((c) => c.faq).map((c) => c.id));
-  const base = faqs.length
-    ? { ids: faqIds, text: `Blue: the ${plural(faqIds.size, "cluster", "clusters")} behind the FAQs. Grey: other topics. Faint: noise and one-off messages.` }
-    : { ids: new Set(topics.map((c) => c.id)), text: `Blue: the ${fmt(topics.length)} real topics. Faint grey: noise clusters and one-off messages.` };
-  let selection = null;              // {key, ids, text}, or null for the base view
+  // The map's three views, picked in its toolbar: the FAQs (every real topic until there are some), business ops
+  // (every other real topic) and the noise, so each cluster belongs to one. A selection anywhere on the page shows
+  // over the view until it's cleared
+  const question = new Map(faqs.map((f) => [f.id, f.question]));
+  const topic = new Map(faqs.map((f) => [f.id, f.topic]));   // an FAQ's short name, its label on the map
+  const faqClusters = clusters.filter((c) => c.faq);
+  const opsClusters = topics.filter((c) => !c.faq);
+  const noise = clusters.filter(isNoise);
+  const views = {
+    faq: faqs.length
+      ? { name: "FAQs", ids: new Set(faqClusters.map((c) => c.id)), text: `${plural(faqs.length, "FAQ", "FAQs")} from ${plural(faqClusters.length, "cluster", "clusters")} · ${fmt(total(faqClusters))} messages` }
+      : { name: "Topics", ids: new Set(topics.map((c) => c.id)), text: `${fmt(topics.length)} real topics · ${fmt(topicChunks)} messages` },
+    ops: { name: "Business ops", ids: new Set(opsClusters.map((c) => c.id)), text: `${plural(opsClusters.length, "cluster", "clusters")} that aren't FAQs or noise · ${fmt(total(opsClusters))} messages` },
+    noise: { name: "Noise", ids: noiseIds, text: `${plural(noise.length, "cluster", "clusters")} set aside · ${fmt(total(noise))} messages` },
+  };
+  let view = "faq";
+  let selection = null;              // {key, ids, text}, or null for the current view
   let hovered = null;                // index of the dot under the pointer
 
   const clusterSelection = (id) => {
@@ -381,88 +390,83 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   const groupSelection = (key, name, members) => ({
     key,
     ids: new Set(members.map((c) => c.id)),
-    text: `${name}: ${plural(members.length, "cluster", "clusters")}, ${fmt(total(members))} messages.`,
+    text: `${name}${name.endsWith("?") ? "" : ":"} ${plural(members.length, "cluster", "clusters")}, ${fmt(total(members))} messages.`,
   });
   const toMap = () => byId("map-card").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 
-  // Hero: the takeaway first
+  // Hero: the takeaway in one line
   const lead = topicThemes.slice(0, 3);
-  if (lead.length) {
+  if (faqs.length) {
+    byId("lede").append(make("b", "", plural(faqs.length, "question", "questions")), document.createTextNode(" came up often enough to be worth a ready-made answer."));
+  } else if (lead.length) {
     byId("lede").append(
       ...listNodes(lead.map((t) => make("b", "", t.name))),
-      document.createTextNode(
-        ` cover ${share(lead.reduce((sum, t) => sum + t.n_chunks, 0), topicChunks)}% of the client messages that formed real topics. ` +
-          "Footers, form templates, small talk and spam formed clusters too: they're set apart in grey, not hidden."
-      )
+      document.createTextNode(` make up ${share(lead.reduce((sum, t) => sum + t.n_chunks, 0), topicChunks)}% of real topics.`)
     );
   }
   const steps = [
-    [funnel.emails, "emails", "Gmail export, minus spam, marketing mail and duplicates"],
-    [funnel.chunks, "client messages", "PII-redacted and split into ~300-word chunks"],
-    [funnel.clusters, "clusters", `Found by UMAP + HDBSCAN; ${funnel.noise_pct}% of messages fit none`],
-    [funnel.clusters - funnel.skipped, "kept by triage rules", `${fmt(funnel.skipped)} skipped as noise, ${fmt(funnel.flagged)} flagged for a closer look`],
-    [funnel.topics, "real topics", `Hand review set aside ${fmt(funnel.hand_noise)} more as noise${funnel.restored ? ` and restored ${fmt(funnel.restored)}` : ""}`],
+    [funnel.emails, "emails", "Gmail export, minus spam"],
+    [funnel.chunks, "client messages", "PII-redacted, ~300-word chunks"],
+    [funnel.clusters, "clusters", "UMAP + HDBSCAN"],
+    [funnel.topics, "real topics", "after triage and hand review"],
   ];
-  if (funnel.faqs) steps.push([funnel.faqs, funnel.faqs === 1 ? "FAQ" : "FAQs", "Questions worth a ready-made answer"]);
+  if (funnel.faqs) steps.push([funnel.faqs, funnel.faqs === 1 ? "FAQ" : "FAQs", `from ${plural(faqClusters.length, "cluster", "clusters")}`]);
   steps.forEach(([value, name, note], i) => {
     const li = make("li", i === steps.length - 1 ? "step final" : "step");
     li.append(make("span", "step-value", fmt(value)), make("span", "step-label", name), make("span", "step-note", note));
     byId("steps").append(li);
   });
 
-  // FAQs
-  if (faqs.length) {
-    byId("faq-card").hidden = false;
-    for (const f of faqs) {
-      const members = clusters.filter((c) => c.faq === f.id).sort(bySize);
-      const card = make("button", "faq");
-      card.type = "button";
-      card.dataset.key = `faq:${f.id}`;
-      card.append(make("span", "faq-q", f.question));
-      if (members.length) {
-        card.append(
-          make("span", "faq-meta", `${plural(members.length, "cluster", "clusters")} · ${fmt(f.n_chunks)} messages`),
-          make("span", "faq-clusters", members.map((c) => c.label).join(" · "))
-        );
-        card.addEventListener("click", () => { select(groupSelection(card.dataset.key, f.question, members)); toMap(); });
-      } else {
-        card.disabled = true;
-      }
-      byId("faqs").append(card);
+  // Ranked bars, biggest first, for the FAQs and for the themes of every real topic
+  function barList(list, items) {
+    const most = items.length ? items[0].n || 1 : 1;
+    for (const item of items) {
+      const row = make("button", "bar-row");
+      row.type = "button";
+      row.dataset.key = item.key;
+      row.setAttribute("aria-label", `${item.name}: ${item.aria}. Show on the map.`);
+      const name = make("span", "bar-label");
+      name.append(make("span", "bar-name", item.name));
+      if (item.note) name.append(make("span", "bar-note", item.note));
+      const track = make("span", "bar-track");
+      const bar = make("span", "bar");
+      bar.style.width = `calc((100% - 96px) * ${item.n / most})`;
+      track.append(bar, make("span", "bar-value", item.value));
+      row.append(name, track);
+      row.addEventListener("click", () => { select(groupSelection(item.key, item.name, item.members)); toMap(); });
+      list.append(row);
     }
   }
-
-  // Theme bars, biggest first
-  const bars = byId("bars");
-  const most = topicThemes.length ? topicThemes[0].n_chunks : 1;
-  for (const t of topicThemes) {
-    const members = clusters.filter((c) => c.theme === t.i);
-    const row = make("button", "bar-row");
-    row.type = "button";
-    row.dataset.key = `theme:${t.i}`;
-    row.setAttribute(
-      "aria-label",
-      `${t.name}: ${plural(t.n_clusters, "cluster", "clusters")}, ${fmt(t.n_chunks)} messages, ${share(t.n_chunks, topicChunks)}% of real topics. Show on the map.`
-    );
-    const name = make("span", "bar-label");
-    name.append(make("span", "bar-name", t.name), make("span", "bar-note", t.note));
-    const track = make("span", "bar-track");
-    const bar = make("span", "bar");
-    bar.style.width = `calc((100% - 96px) * ${t.n_chunks / most})`;
-    track.append(bar, make("span", "bar-value", `${fmt(t.n_chunks)} · ${share(t.n_chunks, topicChunks)}%`));
-    row.append(name, track);
-    row.addEventListener("click", () => { select(groupSelection(row.dataset.key, t.name, members)); toMap(); });
-    bars.append(row);
+  if (faqs.length) {
+    byId("faq-card").hidden = false;
+    barList(byId("faqs"), [...faqs].sort((a, b) => b.n_chunks - a.n_chunks).map((f) => ({
+      key: `faq:${f.id}`,
+      name: f.question,
+      n: f.n_chunks,
+      value: fmt(f.n_chunks),
+      members: faqClusters.filter((c) => c.faq === f.id),
+      aria: `${fmt(f.n_chunks)} messages in ${plural(f.n_clusters, "cluster", "clusters")}`,
+    })));
   }
+  // the shares are of real topics only, so the base is spelled out: against every client message they'd look wrong
+  byId("themes-hint").textContent =
+    `Client messages per theme. Percentages are of the ${fmt(topicChunks)} in real topics, not all ${fmt(funnel.chunks)}, ` +
+    "because noise and one-off messages are left out. Click one to see it on the map.";
+  barList(byId("bars"), topicThemes.map((t) => ({
+    key: `theme:${t.i}`,
+    name: t.name,
+    note: t.note,
+    n: t.n_chunks,
+    value: `${fmt(t.n_chunks)} · ${share(t.n_chunks, topicChunks)}%`,
+    members: clusters.filter((c) => c.theme === t.i),
+    aria: `${plural(t.n_clusters, "cluster", "clusters")}, ${fmt(t.n_chunks)} messages, ${share(t.n_chunks, topicChunks)}% of the ${fmt(topicChunks)} in real topics`,
+  })));
 
   // What we filtered out
-  const noise = clusters.filter(isNoise);
   const caught = (kind) => noise.filter((c) => c.caught === kind).length;
   byId("noise-lede").textContent =
-    `Some clusters weren't client questions at all. Triage rules skipped ${plural(caught("rule"), "cluster", "clusters")} automatically, ` +
-    `and hand review set aside ${fmt(caught("flagged") + caught("hand"))} more: ${fmt(caught("flagged"))} the rules had flagged and ` +
-    `${fmt(caught("hand"))} they missed. Separately, HDBSCAN left ${fmt(funnel.noise_chunks)} messages (${funnel.noise_pct}%) ` +
-    "in no cluster at all: one-off messages it won't force into a group.";
+    `Triage rules skipped ${plural(caught("rule"), "cluster", "clusters")} and hand review set aside ${fmt(caught("flagged") + caught("hand"))} more. ` +
+    `Another ${fmt(funnel.noise_chunks)} messages (${funnel.noise_pct}%) fit no cluster at all.`;
   themes.forEach((t, i) => {
     if (t.kind !== "noise" || !t.n_clusters) return;
     const group = make("div", "noise-group");
@@ -523,7 +527,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
       show.setAttribute("aria-label", `Show ${c.label} on the map`);
       show.addEventListener("click", () => { select(clusterSelection(c.id)); toMap(); });
       cell.append(show);
-      const status = c.caught ? caughtTag(c) : c.faq ? `Topic · FAQ ${c.faq}` : "Topic";
+      const status = c.caught ? caughtTag(c) : c.faq ? `FAQ: ${question.get(c.faq)}` : "Topic";
       tr.append(cell, make("td", "num", `#${c.id}`), make("td", "", status), ...[c.n_chunks, c.n_emails, c.n_threads].map((v) => make("td", "num", fmt(v))));
       rows.append(tr);
     }
@@ -549,6 +553,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   let width = 0, height = 0;
   let grid = new Map();
   let anchors = new Map();           // cluster -> where its label goes
+  let body = { x0: 0, x1: 0 };       // left and right of the dots' main body: a few strays may sit past it
 
   function layout() {
     width = canvas.parentElement.clientWidth;
@@ -586,6 +591,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
       const best = anchors.get(label[i]);
       if (!best || d < best.d) anchors.set(label[i], { d, x: px[i], y: py[i] });
     }
+    body = count ? { x0: quantile(px, 0.02), x1: quantile(px, 0.98) } : { x0: 0, x1: width };
     draw();
   }
 
@@ -601,36 +607,69 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     ctx.fill();
   }
 
-  // Labels go biggest cluster first; one that would collide tries just above and below, then is left to the table
-  function labelCandidates(ids) {
-    // a phone-width map gets fewer labels than a desktop one, so the dots still show through
-    const topicCap = Math.max(6, Math.min(BASE_LABELS, Math.round(width / 60)));
-    const noiseCap = Math.max(3, Math.min(NOISE_LABELS, Math.round(width / 140)));
-    const chosen = clusters.filter((c) => ids.has(c.id)).sort(bySize);
-    const list = (selection ? chosen : chosen.slice(0, topicCap)).map((c) => ({ c, muted: false }));
-    if (!selection) {
-      const seen = new Set();
-      for (const c of clusters.filter(isNoise).sort(bySize)) {
-        if (seen.size >= noiseCap) break;
-        if (seen.has(c.label)) continue;
-        seen.add(c.label);
-        list.push({ c, muted: true });
-      }
+  // Which clusters get a label: all of a selection; otherwise each name once, on its biggest cluster, so an FAQ
+  // spread over 21 clusters, or a form template that formed four, is labeled once. The FAQ view names a cluster by
+  // its FAQ's topic and labels every FAQ; the others label only the biggest few
+  function labelCandidates() {
+    if (selection) return clusters.filter((c) => selection.ids.has(c.id)).sort(bySize).map((c) => ({ c, text: c.label }));
+    const chosen = clusters.filter((c) => views[view].ids.has(c.id)).sort(bySize);
+    const faqView = view === "faq" && faqs.length;
+    const seen = new Set(), list = [];
+    for (const c of chosen) {
+      if (!faqView && list.length >= MAX_LABELS) break;
+      const text = faqView ? topic.get(c.faq) : c.label;
+      if (seen.has(text)) continue;
+      seen.add(text);
+      list.push({ c, text });
     }
     return list;
   }
 
-  function placeLabels(candidates) {
+  // A view's labels in two columns beside the dots, each level with its cluster where it can be and joined to it by
+  // a leader line, so no label covers the clusters the view is about
+  function sideLabels(candidates) {
+    ctx.font = LABEL_FONT;
+    const mid = (body.x0 + body.x1) / 2;
+    const columns = [[], []];  // left, right
+    for (const { c, text } of candidates) {
+      const a = anchors.get(c.id);
+      if (!a) continue;
+      if (columns.flat().some((p) => p.text === text && Math.hypot(p.ax - a.x, p.ay - a.y) < SAME_LABEL_GAP)) continue;
+      columns[a.x < mid ? 0 : 1].push({ text, ax: a.x, ay: a.y, w: ctx.measureText(text).width + 6, h: 16, moved: true });
+    }
+    for (const [side, column] of columns.entries()) {
+      if (!column.length) continue;
+      column.sort((p, q) => p.ay - q.ay);
+      // pushed down just enough to clear the label above, then back up if the column ran off the bottom
+      let floor = 2;
+      for (const p of column) { p.y = Math.max(p.ay - p.h / 2, floor); floor = p.y + p.h + 4; }
+      let ceiling = height - 2;
+      for (const p of [...column].reverse()) { p.y = Math.min(p.y, ceiling - p.h); ceiling = p.y - 4; }
+      // the column's edge clears the body and its own clusters (a stray one can sit past the body), as far as the
+      // widest label still fits on the map
+      const widest = Math.max(...column.map((p) => p.w));
+      const edge = side
+        ? Math.min(Math.max(body.x1, ...column.map((p) => p.ax)) + 10, width - widest - 2)
+        : Math.max(Math.min(body.x0, ...column.map((p) => p.ax)) - 10, widest + 2);
+      for (const p of column) p.x = side ? edge : edge - p.w;
+    }
+    return columns.flat();
+  }
+
+  // Biggest cluster first, each label takes its first free spot; one moved off its cluster gets a leader line back
+  // to it. A label with no free spot is left to the tooltip and the table
+  function placeLabels(candidates, spots) {
+    ctx.font = LABEL_FONT;
     const placed = [];
-    for (const { c, muted } of candidates) {
-      const anchor = anchors.get(c.id);
-      if (!anchor) continue;
-      ctx.font = muted ? NOTE_FONT : LABEL_FONT;
-      const w = ctx.measureText(c.label).width + 6, h = 16;
-      for (const dy of [0, -16, 16]) {
-        const x = clamp(anchor.x - w / 2, 2, width - w - 2), y = clamp(anchor.y + dy - h / 2, 2, height - h - 2);
+    for (const { c, text } of candidates) {
+      const a = anchors.get(c.id);
+      if (!a) continue;
+      if (placed.some((p) => p.text === text && Math.hypot(p.ax - a.x, p.ay - a.y) < SAME_LABEL_GAP)) continue;
+      const w = ctx.measureText(text).width + 6, h = 16;
+      for (const [side, dy] of spots) {
+        const x = clamp(a.x + side * (w / 2 + 10) - w / 2, 2, width - w - 2), y = clamp(a.y + dy - h / 2, 2, height - h - 2);
         if (placed.some((p) => x < p.x + p.w && p.x < x + w && y < p.y + p.h && p.y < y + h)) continue;
-        placed.push({ x, y, w, h, text: c.label, muted });
+        placed.push({ x, y, w, h, text, ax: a.x, ay: a.y, moved: side !== 0 || Math.abs(dy) > 16 });
         break;
       }
     }
@@ -638,7 +677,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   }
 
   function draw() {
-    const ids = (selection || base).ids;
+    const ids = (selection || views[view]).ids;
     const hot = hovered !== null && label[hovered] >= 0 ? label[hovered] : -1;
     ctx.clearRect(0, 0, width, height);
     // noise stays small and faint so the topics read as the solid regions
@@ -656,15 +695,32 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
       ctx.fillStyle = token("--focus");
       dots((l) => l === hot, 2.6);
     }
+    // labels line up beside the dots when there's room, and otherwise sit on their clusters: all of a selection's
+    // that fit, and fewer of a view's on a narrow map so the dots still show through
+    const candidates = labelCandidates();
+    const placed = Math.min(body.x0, width - body.x1) >= SIDE_ROOM
+      ? sideLabels(candidates)
+      : selection
+        ? placeLabels(candidates, NEAR)
+        : placeLabels(candidates.slice(0, Math.max(4, Math.round(width / 90))), SPOTS);
     ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = token("--text-muted");
+    ctx.beginPath();
+    for (const p of placed) {
+      if (!p.moved) continue;
+      ctx.moveTo(p.ax, p.ay);
+      ctx.lineTo(clamp(p.ax, p.x, p.x + p.w), clamp(p.ay, p.y, p.y + p.h));
+    }
+    ctx.stroke();
+    ctx.font = LABEL_FONT;
+    ctx.fillStyle = token("--text-primary");
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     ctx.lineWidth = 3.5;
     ctx.strokeStyle = token("--surface-1");
-    for (const p of placeLabels(labelCandidates(ids))) {
-      ctx.font = p.muted ? NOTE_FONT : LABEL_FONT;
-      ctx.fillStyle = token(p.muted ? "--text-secondary" : "--text-primary");
+    for (const p of placed) {
       ctx.strokeText(p.text, p.x + p.w / 2, p.y + p.h / 2);
       ctx.fillText(p.text, p.x + p.w / 2, p.y + p.h / 2);
     }
@@ -690,14 +746,14 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     const lines = [];
     if (label[i] < 0) {
       head = "One-off message";
-      lines.push("Fits no cluster: HDBSCAN leaves these out rather than forcing them into a group");
+      lines.push("Fits no cluster");
     } else {
       const c = byCluster.get(label[i]);
       head = c.label;
       lines.push(`${themes[c.theme].name}${isNoise(c) ? " (noise)" : ""} · cluster #${c.id}`);
       lines.push(`${fmt(c.n_chunks)} messages · ${fmt(c.n_emails)} emails`);
       if (c.caught) lines.push(caughtTag(c));
-      if (c.faq) lines.push(`Behind FAQ ${c.faq}`);
+      if (c.faq) lines.push(`FAQ: ${question.get(c.faq)}`);
     }
     tip.append(make("strong", "", head), ...lines.map((text) => make("span", "", text)));
     tip.style.display = "block";
@@ -741,18 +797,26 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     select(null);
   });
 
+  // The toolbar switches the view and clears any selection over it
+  const toolbar = document.querySelectorAll("[data-view]");
+  for (const button of toolbar) {
+    button.textContent = views[button.dataset.view].name;
+    button.addEventListener("click", () => { view = button.dataset.view; selection = null; select(null); });
+  }
+
   function select(next) {
     // the same thing picked twice turns it off
     selection = next && selection && next.key === selection.key ? null : next;
     const key = selection ? selection.key : "";
-    const ids = (selection || base).ids;
-    bars.classList.toggle("has-selection", key.startsWith("theme:"));
+    for (const list of document.querySelectorAll(".bars")) list.classList.toggle("has-selection", [...list.children].some((row) => row.dataset.key === key));
     for (const node of document.querySelectorAll("[data-key]")) {
       node.classList.toggle("selected", node.dataset.key === key);
       node.setAttribute("aria-pressed", String(node.dataset.key === key));
     }
-    for (const tr of rows.querySelectorAll("tr[data-id]")) tr.classList.toggle("selected", !!selection && ids.has(Number(tr.dataset.id)));
-    byId("status").textContent = selection ? `Highlighted: ${selection.text} Esc or a click on empty space clears it.` : base.text;
+    // a view's button reads as pressed only while the map shows that view, not a selection over it
+    for (const button of toolbar) button.setAttribute("aria-pressed", String(!selection && button.dataset.view === view));
+    for (const tr of rows.querySelectorAll("tr[data-id]")) tr.classList.toggle("selected", !!selection && selection.ids.has(Number(tr.dataset.id)));
+    byId("status").textContent = selection ? `${selection.text} Esc or click empty space to clear.` : views[view].text;
     draw();
   }
 

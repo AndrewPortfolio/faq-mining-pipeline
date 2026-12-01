@@ -1,27 +1,27 @@
 cluster,n_chunks,label,theme,faq
 0,523,General lion dance inquiries,Booking & availability,
-1,366,Website contact-form template,Email boilerplate,
+1,366,Website contact-form template,Booking & availability,1
 2,238,Event details: address & program,Event-day logistics,
 3,232,"Greetings, thanks & apologies",Not a question,
-4,232,Wedding lion dance pricing,Pricing & payments,
+4,232,Wedding lion dance pricing,Pricing & payments,1
 5,226,Vietnamese messages,Non-English,
 6,207,Event coordination & timing,Event-day logistics,
 7,175,Lion dance date & time requests,Booking & availability,
 8,169,Signed contract attached,Contracts & paperwork,
-9,160,Dragon dance inquiries,The performance,
+9,160,Dragon dance inquiries,The performance,8
 10,160,Parking & unloading,Event-day logistics,
-11,139,Website contact-form template,Email boilerplate,
-12,136,Invoice requests,Pricing & payments,
+11,139,Website contact-form template,Booking & availability,1
+12,136,Invoice requests,Pricing & payments,6
 13,135,Wedding vendor timelines,Event-day logistics,
 14,130,Confidentiality-notice footers,Email boilerplate,
 15,129,Declined: over budget,Pricing & payments,
 16,124,Tax & vendor forms,Contracts & paperwork,
 17,123,Wedding planners asking for info,Event types,
 18,123,Vietnamese & Chinese scrolls,Scrolls & merchandise,
-19,120,Contact form: Lunar New Year,Email boilerplate,
+19,120,Contact form: Lunar New Year,Booking & availability,1
 20,120,Lunar New Year celebrations,Event types,
 21,110,Paying by check,Pricing & payments,
-22,109,Travel fees,Pricing & payments,
+22,109,Travel fees,Pricing & payments,2
 23,107,Moving forward with booking,Booking & availability,
 24,106,Wedding reception timing,Event-day logistics,
 25,91,Is the date available?,Booking & availability,
@@ -31,32 +31,32 @@ cluster,n_chunks,label,theme,faq
 29,79,Booking lions for a wedding,Event types,
 30,77,Day-of payment & red envelopes,Pricing & payments,
 31,76,Thanks-for-reaching-out notes,Not a question,
-32,75,Insurance certificates,Contracts & paperwork,
+32,75,Insurance certificates,Contracts & paperwork,11
 33,73,COI requests & updates,Contracts & paperwork,
 34,73,Paying by card or bank,Pricing & payments,
 35,71,Start time confirmations,Event-day logistics,
 36,70,Day-of coordinator contacts,Event-day logistics,
 37,67,'Sent from my iPhone' signatures,Email boilerplate,
 38,67,Signed agreement returned,Contracts & paperwork,
-39,63,Website contact-form template,Email boilerplate,
-40,63,Chinese New Year at schools,Event types,
-41,63,Lunar New Year events,Event types,
+39,63,Website contact-form template,Booking & availability,1
+40,63,Chinese New Year at schools,Event types,1
+41,63,Lunar New Year events,Event types,1
 42,62,School performances (PTA),Event types,
 43,57,Religious chain emails,Spam & sales pitches,
 44,55,Stop Asian Hate event ideas,Event types,
-45,53,"Music, drums & sound",The performance,
+45,53,"Music, drums & sound",The performance,9
 46,52,SEO & website pitches,Spam & sales pitches,
 47,52,Venue & room details,Event-day logistics,
 48,51,Venue requires a COI,Contracts & paperwork,
-49,50,Rain & weather plans,Event-day logistics,
+49,50,Rain & weather plans,Event-day logistics,10
 50,50,Best number to reach,Event-day logistics,
-51,49,Wedding pricing (The Knot leads),Pricing & payments,
+51,49,Wedding pricing (The Knot leads),Pricing & payments,1
 52,48,Additional-insured requests,Contracts & paperwork,
 53,47,Thanks for the info,Not a question,
 54,46,Recruiting pitches,Spam & sales pitches,
 55,46,Looking forward to the show,Not a question,
 56,45,Supplier portal registration,Contracts & paperwork,
-57,44,Lettuce & confetti cleanup,The performance,
+57,44,Lettuce & confetti cleanup,The performance,7
 58,44,"'Yes, that's correct' replies",Not a question,
 59,43,Filled-in booking template,Email boilerplate,
 60,43,Buying custom lion heads,Scrolls & merchandise,
@@ -65,31 +65,31 @@ cluster,n_chunks,label,theme,faq
 63,41,Choosing between options,Booking & availability,
 64,40,E-signature notifications,Email boilerplate,
 65,40,Leftover HTML/CSS styling,Email boilerplate,
-66,39,Referrals to other teams,Booking & availability,
+66,39,Referrals to other teams,Booking & availability,13
 67,39,Arrival time & time slot,Event-day logistics,
 68,38,Inline images & resends,Email boilerplate,
 69,38,"'OK, thank you' replies",Not a question,
-70,38,Chinese New Year lion dance,Event types,
+70,38,Chinese New Year lion dance,Event types,1
 71,37,Liability & workers' comp,Contracts & paperwork,
 72,37,Final wedding timelines,Event-day logistics,
-73,37,Quote requests,Pricing & payments,
+73,37,Quote requests,Pricing & payments,1
 74,36,Business networking pitches,Spam & sales pitches,
-75,36,Wedding date availability,Booking & availability,
+75,36,Wedding date availability,Booking & availability,1
 76,36,Booking requests,Booking & availability,
-77,36,Travel costs for a show,Pricing & payments,
+77,36,Travel costs for a show,Pricing & payments,2
 78,36,Scroll wording & languages,Scrolls & merchandise,
 79,35,'Sounds good' replies,Not a question,
 80,35,'Thanks for letting me know',Not a question,
-81,34,Deposit to hold the date,Pricing & payments,
-82,34,Wedding inquiries (raw HTML),Event types,
-83,33,Wedding-day payment,Pricing & payments,
+81,34,Deposit to hold the date,Pricing & payments,3
+82,34,Wedding inquiries (raw HTML),Event types,1
+83,33,Wedding-day payment,Pricing & payments,4
 84,33,City event insurance & permits,Contracts & paperwork,
 85,33,Wedding contracts,Contracts & paperwork,
 86,33,Event photos & galleries,Not a question,
 87,31,Photo-booth album notices,Email boilerplate,
-88,31,Contact form: wedding quote,Email boilerplate,
+88,31,Contact form: wedding quote,Booking & availability,1
 89,31,Postponing the wedding,Booking & availability,
-90,31,Other dates or times available?,Booking & availability,
+90,31,Other dates or times available?,Booking & availability,1
 91,30,Vendor insurance requirements,Contracts & paperwork,
 92,30,Day-before confirmations,Not a question,
 93,30,Forwarded requests & next steps,Booking & availability,
@@ -99,23 +99,23 @@ cluster,n_chunks,label,theme,faq
 97,30,Custom scroll designs,Scrolls & merchandise,
 98,29,Church safe-environment rules,Contracts & paperwork,
 99,29,Store deals & promos,Spam & sales pitches,
-100,29,Team availability & setup,Booking & availability,
+100,29,Team availability & setup,Booking & availability,1
 101,29,Performance route & location,Event-day logistics,
 102,28,Vendor agreements,Contracts & paperwork,
-103,28,Deposit & contract to book,Pricing & payments,
+103,28,Deposit & contract to book,Pricing & payments,3
 104,28,Live music & acrobatics,The performance,
-105,28,Business & store openings,Event types,
-106,27,Paying by Venmo or Zelle,Pricing & payments,
+105,28,Business & store openings,Event types,1
+106,27,Paying by Venmo or Zelle,Pricing & payments,4
 107,27,Shared-file notices (HTML),Email boilerplate,
 108,27,Event-planner signatures,Email boilerplate,
-109,27,Discounts & price checks,Pricing & payments,
+109,27,Discounts & price checks,Pricing & payments,1
 110,26,"'Perfect, thanks' replies",Not a question,
 111,26,Booking confirmations,Booking & availability,
-112,26,Hiring lion dancers for schools,Event types,
+112,26,Hiring lion dancers for schools,Event types,1
 113,25,Updated COI requests,Contracts & paperwork,
 114,25,"'Confirmed, thanks' replies",Not a question,
 115,25,Grand entrance surprises,The performance,
-116,25,How long is the performance?,The performance,
+116,25,How long is the performance?,The performance,5
 117,25,Dancers & musicians included,The performance,
 118,24,Event invites & dress codes,Email boilerplate,
 119,24,Post-event thank-yous,Not a question,
@@ -126,20 +126,20 @@ cluster,n_chunks,label,theme,faq
 124,23,Picking lions & scrolls,Scrolls & merchandise,
 125,22,'Get Outlook for iOS' footers,Email boilerplate,
 126,22,Web & app design pitches,Spam & sales pitches,
-127,22,Website contact-form template,Email boilerplate,
+127,22,Website contact-form template,Booking & availability,1
 128,22,Timeline drafts & edits,Event-day logistics,
 129,22,Lunar New Year festivals,Event types,
 130,21,WeddingWire lead alerts,Email boilerplate,
 131,21,"Promo footers (TEDx, LinkedIn)",Email boilerplate,
-132,21,Contact form: school show,Email boilerplate,
+132,21,Contact form: school show,Booking & availability,1
 133,21,Wedding thank-you notes,Not a question,
 134,21,Red envelope traditions,The performance,
 135,21,Following up on an inquiry,Booking & availability,
-136,21,Price by performance length,Pricing & payments,
+136,21,Price by performance length,Pricing & payments,12
 137,21,Clearance for lion stacks,The performance,
 138,20,Land-acknowledgment footers,Email boilerplate,
 139,20,Business license requests,Contracts & paperwork,
-140,20,Insurance for gear & dancers,Contracts & paperwork,
+140,20,Insurance for gear & dancers,Contracts & paperwork,11
 141,20,Ceiling height & floor space,The performance,
 142,20,Lion colors,The performance,
 143,20,'No problem' replies,Not a question,
@@ -150,7 +150,7 @@ cluster,n_chunks,label,theme,faq
 148,19,Can we talk today?,Booking & availability,
 149,19,Vendor Instagram handles,Not a question,
 150,19,Casual sign-offs,Not a question,
-151,18,Contact form: birthday party,Email boilerplate,
+151,18,Contact form: birthday party,Booking & availability,1
 152,18,Clients who went elsewhere,Booking & availability,
 153,18,School show details,Event types,
 154,17,WeddingWire reply alerts,Email boilerplate,

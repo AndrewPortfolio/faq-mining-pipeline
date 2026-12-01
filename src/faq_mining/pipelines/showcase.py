@@ -7,7 +7,8 @@
 #   data/faqs/triage.csv         each cluster's triage decision
 #   data/redacted/               counted for the email total
 #   docs/cluster_labels.csv      a hand-written label and theme per cluster, plus its FAQ once those are settled
-#   docs/faqs.csv                the FAQ questions; while it's empty the page leaves its FAQ section out
+#   docs/faqs.csv                each FAQ's short topic (its label on the map) and its question; while it's empty the
+#                                page leaves its FAQ section out
 # Writes docs/index.html: labels, themes and counts only, so no client's words and no top terms reach the public page
 # Every Stage 3 run renumbers the clusters, so labels written for another run are refused and nothing is written
 # Usage:
@@ -37,23 +38,23 @@ PAGE_TEMPLATE = os.path.normpath(
 )
 
 LABEL_COLUMNS = ["cluster", "n_chunks", "label", "theme", "faq"]
-FAQ_COLUMNS = ["faq", "question"]
+FAQ_COLUMNS = ["faq", "topic", "question"]
 MAX_LABEL = 32  # characters; a longer label covers too much of the map
 
 # (name, kind, what it covers) in the order the page lists them
 # Noise is greyed out on the map and listed under "What we filtered out" instead of in the theme bars
 THEMES = [
-    ("Booking & availability", "topic", "Is the date open? Booking, rescheduling and following up"),
-    ("Pricing & payments", "topic", "Quotes, travel fees, deposits, invoices and ways to pay"),
-    ("Contracts & paperwork", "topic", "Contracts, insurance certificates (COIs), licenses and vendor forms"),
-    ("The performance", "topic", "Show length, what's included, lions, music and the space it needs"),
-    ("Event-day logistics", "topic", "Start times, timelines, parking, venues, coordinators and weather"),
-    ("Event types", "topic", "Weddings, Lunar New Year, schools, festivals and store openings"),
-    ("Scrolls & merchandise", "topic", "Calligraphy scrolls, lion heads and orders"),
-    ("Email boilerplate", "noise", "Legal footers, “Sent from my iPhone”, leftover HTML, alerts and form templates"),
-    ("Not a question", "noise", "Greetings, thanks, confirmations and sign-offs"),
-    ("Spam & sales pitches", "noise", "SEO, web design, recruiting, networking and chain emails"),
-    ("Non-English", "noise", "Vietnamese and Portuguese messages, read by hand instead"),
+    ("Booking & availability", "topic", "Open dates, booking, follow-ups"),
+    ("Pricing & payments", "topic", "Quotes, fees, deposits, ways to pay"),
+    ("Contracts & paperwork", "topic", "Contracts, insurance, vendor forms"),
+    ("The performance", "topic", "Length, lions, music, space needed"),
+    ("Event-day logistics", "topic", "Timing, parking, venues, weather"),
+    ("Event types", "topic", "Weddings, Lunar New Year, schools"),
+    ("Scrolls & merchandise", "topic", "Calligraphy scrolls, lion heads"),
+    ("Email boilerplate", "noise", "Footers, signatures, HTML, form templates"),
+    ("Not a question", "noise", "Greetings, thanks, confirmations"),
+    ("Spam & sales pitches", "noise", "SEO, design and recruiting pitches"),
+    ("Non-English", "noise", "Read by hand instead"),
 ]
 
 # Triage's skip reasons, as the page words them
@@ -118,17 +119,20 @@ def faq_problems(header: list[str], rows: list[dict]) -> list[str]:
         elif row["faq"] in seen:
             problems.append(f"faqs line {line}: faq {row['faq']!r} listed twice")
         seen.add(row["faq"])
-        if not row["question"]:
-            problems.append(f"faqs line {line}: no question")
-        if pii_hits({"body": row["question"]}):
-            problems.append(f"faqs line {line}: the question looks like it holds contact details")
+        if len(row["topic"]) > MAX_LABEL:
+            problems.append(f"faqs line {line}: the topic is {len(row['topic'])} characters, over {MAX_LABEL}")
+        for col in ("topic", "question"):
+            if not row[col]:
+                problems.append(f"faqs line {line}: no {col}")
+            if pii_hits({"body": row[col]}):
+                problems.append(f"faqs line {line}: the {col} looks like it holds contact details")
     return problems
 
 
 def label_problems(header: list[str], rows: list[dict], sizes: dict[int, int], faq_ids: set[str]) -> list[str]:
     if header != LABEL_COLUMNS:
         return [f"labels: columns are {header}, expected {LABEL_COLUMNS}"]
-    themes = {name for name, _, _ in THEMES}
+    kinds = {name: kind for name, kind, _ in THEMES}
     problems, seen = [], set()
     for line, row in enumerate(rows, 2):
         if not row["cluster"].isdigit():
@@ -146,10 +150,13 @@ def label_problems(header: list[str], rows: list[dict], sizes: dict[int, int], f
             problems.append(f"{where}: no label")
         elif len(row["label"]) > MAX_LABEL:
             problems.append(f"{where}: the label is {len(row['label'])} characters, over {MAX_LABEL}")
-        if row["theme"] not in themes:
+        if row["theme"] not in kinds:
             problems.append(f"{where}: unknown theme {row['theme']!r}")
         if row["faq"] and row["faq"] not in faq_ids:
             problems.append(f"{where}: faq {row['faq']!r} isn't in the FAQ list")
+        # the map files every cluster under one of FAQs, business ops or noise, never two
+        if row["faq"] and kinds.get(row["theme"]) == "noise":
+            problems.append(f"{where}: an FAQ can't have a noise theme ({row['theme']!r})")
         if pii_hits({"body": row["label"]}):
             problems.append(f"{where}: the label looks like it holds contact details")
     problems += [f"cluster {k}: no label" for k in sorted(set(sizes) - seen)]
@@ -206,7 +213,12 @@ def page_data(
         for i, (name, kind, note) in enumerate(THEMES)
     ]
     faq_list = [
-        {"id": faq["faq"], "question": faq["question"], **totals([row for row in rows if row["faq"] == faq["faq"]])}
+        {
+            "id": faq["faq"],
+            "topic": faq["topic"],
+            "question": faq["question"],
+            **totals([row for row in rows if row["faq"] == faq["faq"]]),
+        }
         for faq in faqs
     ]
     caught = collections.Counter(row["caught"] for row in rows)
@@ -244,11 +256,10 @@ def headline(funnel: dict) -> tuple[str, str]:
     emails = funnel["emails"]
     rounded = emails // 1000 * 1000 if emails >= 1000 else emails  # rounded down, so it never overstates
     title = f"What {rounded:,} emails were really about"
-    description = (
-        f"{emails:,} emails → {funnel['chunks']:,} client messages → {funnel['clusters']:,} clusters → "
-        f"{funnel['topics']:,} real topics. PII-redacted, embedded with nomic-embed-text, clustered with UMAP + "
-        f"HDBSCAN, and labeled by hand, with the noise set apart rather than hidden."
-    )
+    steps = f"{emails:,} emails → {funnel['chunks']:,} client messages → {funnel['clusters']:,} clusters"
+    faqs = funnel.get("faqs", 0)
+    steps += f" → {faqs:,} FAQ{'' if faqs == 1 else 's'}" if faqs else f" → {funnel['topics']:,} real topics"
+    description = f"{steps}. PII-redacted, embedded locally, clustered with UMAP + HDBSCAN and labeled by hand."
     return title, description
 
 

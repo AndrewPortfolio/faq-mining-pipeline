@@ -69,7 +69,7 @@ def _inputs(tmp_path, labels=None, faqs=(), triage_sizes=None):
     (redacted_dir / "emails-00000.jsonl").write_text('{"id": "a"}\n{"id": "b"}\n{"id": "c"}\n', encoding="utf-8")
     rows = labels if labels is not None else [[k, RUN[k][0], *LABELS[k]] for k in RUN]
     _write_csv(tmp_path / "labels.csv", LABEL_COLUMNS, rows)
-    _write_csv(tmp_path / "faqs.csv", ["faq", "question"], faqs)
+    _write_csv(tmp_path / "faqs.csv", ["faq", "topic", "question"], faqs)
     return [
         f"--clusters={clusters_dir}",
         f"--triage={triage_dir}",
@@ -117,9 +117,11 @@ def test_faqs_reach_the_page_only_once_listed(tmp_path):
     assert _page_data((tmp_path / "index.html").read_text(encoding="utf-8"))["faqs"] == []
 
     labels = [[k, RUN[k][0], LABELS[k][0], LABELS[k][1], "1" if k == 0 else ""] for k in RUN]
-    assert main(_inputs(tmp_path, labels=labels, faqs=[["1", "How much is the travel fee?"]])) == 0
+    assert main(_inputs(tmp_path, labels=labels, faqs=[["1", "Travel fees", "How much is the travel fee?"]])) == 0
     data = _page_data((tmp_path / "index.html").read_text(encoding="utf-8"))
-    assert data["faqs"] == [{"id": "1", "question": "How much is the travel fee?", "n_clusters": 1, "n_chunks": 5}]
+    assert data["faqs"] == [
+        {"id": "1", "topic": "Travel fees", "question": "How much is the travel fee?", "n_clusters": 1, "n_chunks": 5}
+    ]
     assert data["funnel"]["faqs"] == 1
 
 
@@ -161,8 +163,21 @@ def test_every_label_problem_is_reported_at_once(tmp_path, capsys):
     assert "over 32" in err
     assert "unknown theme 'Not a theme'" in err
     assert "faq '9' isn't in the FAQ list" in err
+    assert "an FAQ can't have a noise theme ('Not a question')" in err
     assert "cluster 3: no label" in err
     assert "cluster 7: not in this run" in err
+
+
+def test_every_faq_problem_is_reported_at_once(tmp_path, capsys):
+    # a topic is a map label, so it has the label's length cap
+    faqs = [["1", "", "Is there a travel fee?"], ["1", "x" * 40, "Call 626-555-0100"]]
+    assert main(_inputs(tmp_path, faqs=faqs)) == 1
+    assert not (tmp_path / "index.html").exists()
+    err = capsys.readouterr().err
+    assert "faqs line 2: no topic" in err
+    assert "faq '1' listed twice" in err
+    assert "the topic is 40 characters, over 32" in err
+    assert "the question looks like it holds contact details" in err
 
 
 @pytest.mark.parametrize("label", ["Call 626-555-0100", "Ask jo@example.com", "See www.example.com"])
