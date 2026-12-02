@@ -5,6 +5,7 @@ import csv
 import glob
 import io
 import os
+from collections import Counter
 from collections.abc import Iterator
 from typing import Any
 
@@ -199,11 +200,18 @@ def check_decisions(spans: list[dict[str, Any]], review: str) -> list[str]:
         decision = span["decision"].strip().lower() if span["decision"] else ""
         if decision not in DECISIONS:
             decision = decision if decision != "" else "(empty)"
-            errors.append(f"{review}:{span['_line']}: decision '{decision}' is not redact or keep")
+            errors.append(f"{review}:{span['_line']}: decision '{decision!r}' is not redact or keep")
         span["decision"] = decision
 
     return errors
 
 
 def check_nothing_deleted(spans: list[dict[str, Any]], original: list[dict[str, Any]], review: str) -> list[str]:
-    raise NotImplementedError  # Yours: see check_nothing_deleted in refactor_plan.md
+    missing = Counter(span_key(span) for span in original) - Counter(span_key(span) for span in spans)
+    if not missing:
+        return []
+
+    return [
+        f"{review}: {sum(missing.values())} row(s) from the original are gone; "
+        f"set decision to keep instead of deleting. First: {list(missing)[:3]}"
+    ]
