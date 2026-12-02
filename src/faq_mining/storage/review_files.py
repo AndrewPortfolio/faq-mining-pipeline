@@ -178,7 +178,7 @@ def edited(base: str) -> bool:
 
     if not os.path.exists(file_path_og):
         return True
-    
+
     with open(file_path, encoding="utf-8") as review:
         review_contents = review.read()
     with open(file_path_og, encoding="utf-8") as og:
@@ -188,12 +188,21 @@ def edited(base: str) -> bool:
 
 
 def span_key(span: dict[str, Any]) -> tuple[str, str, str, str]:
-    # returning the values at these columns in /data/review/emails.XXXXX.csv 
+    # returning the values at these columns in /data/review/emails.XXXXX.csv
     return (span["email_id"], span["field"], span["start"], span["end"])
 
 
 def check_decisions(spans: list[dict[str, Any]], review: str) -> list[str]:
-    raise NotImplementedError  # Yours: see check_decisions in refactor_plan.md
+    errors = []
+
+    for span in spans:
+        decision = span["decision"].strip().lower() if span["decision"] else ""
+        if decision not in DECISIONS:
+            decision = decision if decision != "" else "(empty)"
+            errors.append(f"{review}:{span['_line']}: decision '{decision}' is not redact or keep")
+        span["decision"] = decision
+
+    return errors
 
 
 def check_nothing_deleted(spans: list[dict[str, Any]], original: list[dict[str, Any]], review: str) -> list[str]:
