@@ -178,17 +178,18 @@ def edited(base: str) -> bool:
 
     if not os.path.exists(file_path_og):
         return True
-    else:
-        with open(file_path, encoding="utf-8") as f:
-            contents = f.read()
-        with open(file_path_og, encoding="utf-8") as f:
-            og_contents = f.read()
+    
+    with open(file_path, encoding="utf-8") as review:
+        review_contents = review.read()
+    with open(file_path_og, encoding="utf-8") as og:
+        og_contents = og.read()
 
-        return contents != og_contents
+    return review_contents != og_contents
 
 
 def span_key(span: dict[str, Any]) -> tuple[str, str, str, str]:
-    raise NotImplementedError  # Yours: see span_key in refactor_plan.md
+    # returning the values at these columns in /data/review/emails.XXXXX.csv 
+    return (span["email_id"], span["field"], span["start"], span["end"])
 
 
 def check_decisions(spans: list[dict[str, Any]], review: str) -> list[str]:
