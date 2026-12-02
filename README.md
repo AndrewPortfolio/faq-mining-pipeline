@@ -249,3 +249,4 @@ Moves the shard read/write helpers and `Checkpoint` out of `shared/pipeline.py` 
 - **Resuming:** `Checkpoint` saves a dict as JSON, loads it, or deletes it, and each stage chooses what to store. `extract_mbox` saves its mbox byte position and next shard number whenever a shard closes, so rows still in the buffer when a run dies are re-read. `analyze_pii` and `embed` skip any shard whose output file already exists, which is safe because of `write_atomic`. They use the checkpoint to carry their stats across restarts.
 
 For deeper details about the PR and how everything works: https://github.com/AndrewPortfolio/faq-mining-pipeline/pull/16#issue-5875451374 
+Redaction functions: https://github.com/AndrewPortfolio/faq-mining-pipeline/pull/22 
