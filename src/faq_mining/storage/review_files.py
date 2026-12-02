@@ -5,7 +5,6 @@ import csv
 import glob
 import io
 import os
-from collections import Counter
 from collections.abc import Iterator
 from typing import Any
 
@@ -47,12 +46,17 @@ _INVISIBLE = dict.fromkeys(
 
 
 def strip_invisible(text: str) -> str:
-    # TODO(human): delete every _INVISIBLE code point from text (see strip_invisible in refactor_plan.md)
-    raise NotImplementedError
+    return text.translate(_INVISIBLE)
 
 
 def read_rows(path: str) -> list[dict[str, Any]]:
-    raise NotImplementedError  # Yours: see read_rows in refactor_plan.md
+    rows = read_shard(path)
+    for row in rows:
+        for field in FIELDS:
+            if row[field]:
+                row[field] = strip_invisible(row[field])
+
+    return rows
 
 
 def analyzed_rows(indir: str, reviewdir: str) -> Iterator[dict[str, Any]]:
@@ -169,7 +173,18 @@ def render_view(row: dict[str, Any], spans: list[dict[str, Any]]) -> str:
 
 
 def edited(base: str) -> bool:
-    raise NotImplementedError  # Yours: see edited in refactor_plan.md
+    file_path = base + ".spans.csv"
+    file_path_og = base + ".spans.orig.csv"
+
+    if not os.path.exists(file_path_og):
+        return True
+    else:
+        with open(file_path, encoding="utf-8") as f:
+            contents = f.read()
+        with open(file_path_og, encoding="utf-8") as f:
+            og_contents = f.read()
+
+        return contents != og_contents
 
 
 def span_key(span: dict[str, Any]) -> tuple[str, str, str, str]:
