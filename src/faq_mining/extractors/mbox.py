@@ -22,9 +22,24 @@ ENVELOPE_RE = re.compile(rb"^From \d+@xxx ")
 
 
 def decode_part(raw: bytes, encoding: str | None, charset: str | None) -> str:
-    # TODO(human): turn one part's bytes into text (see decode_part in refactor_plan.md)
-    raise NotImplementedError
+    encoding = encoding.strip().lower() if encoding else ""
+    decoded = ""
+    try: 
+        if encoding == 'base64':
+            raw = raw.strip()
+            decoded = base64.b64decode(raw)
+        elif encoding == 'quoted-printable':
+            decoded = quopri.decodestring(encoding)
+            decoded = "".join(char for char in decoded if char.isalnum())
+    except (binascii.Error, LookupError, UnicodeDecodeError): 
+        if binascii.Error:
+            return ""
+        if LookupError:
+            
 
+
+
+    return decoded
 
 # Headers
 
