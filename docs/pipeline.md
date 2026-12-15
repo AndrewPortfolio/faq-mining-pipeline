@@ -80,7 +80,7 @@ to catch PII no recognizer flagged and FAQ content wrongly marked `redact`. Uses
 email, not just spans, because a missed PII never becomes a span.
 
 ### Stage 1 workflow
-1. `PYTHONHASHSEED=0 python src/analyze_pii.py` — writes the review files (~1.1 h for all shards). The fixed seed
+1. `PYTHONHASHSEED=0 python src/analyze_pii.py` — writes the review files (~33 mins for all shards). The fixed seed
    keeps tied spans in the same order between runs, so two runs' review files can be diffed.
 2. Review `data/review/*.spans.csv` and `sample.txt`
 3. `python src/apply_redactions.py` — writes `data/redacted/`
@@ -185,7 +185,7 @@ pynndescent; numpy is unchanged).
 
 ### Stage 3 workflow
 1. `python src/cluster.py --sweep` — one UMAP run, 16 HDBSCAN settings compared, nothing written (~30 s)
-2. `python src/cluster.py` — defaults gave 204 clusters with 32.1% noise (~25 s, including the map's UMAP run)
+2. `python src/cluster.py` — defaults gave 166 clusters with 31.5% noise (~25 s, including the map's UMAP run)
 3. `data/clusters/clusters.html` shows the overview of the clusters and `data/clusters/report.txt` contains what each cluster says
 
 [![FAQ clusters: the 20 biggest clusters and a map of every chunk](docs/clusters.png)](https://andrewportfolio.github.io/faq-mining-pipeline/clusters.html)
@@ -214,17 +214,17 @@ review, or noise to skip. Writes to `data/faqs/`. Nothing is deleted: a skipped 
   - `run.json`: the Stage 3 run it triaged and the thresholds.
 
 ### Stage 4 workflow
-1. `python src/triage.py` after every `cluster.py` run (~4 s). The current run gives 153 FAQ candidates, 32 to review,
+1. `python src/triage.py` after every `cluster.py` run (~4 s). The current run gives 127 FAQ candidates, 26 to review,
    19 skipped. Known gap: a 255-chunk "sorry / thanks / yes" cluster passes as a candidate, because 23% of its chunks
    ask a question.
 2. Read `candidates.txt` to name FAQs, and `read_by_hand.txt` for the Vietnamese ones.
 
 
 ## Result 
-~29,000 emails --> 166 clusters --> 127 (after triage) --> 6 FAQs found after manual reading of each cluster. The rest were either the same question split across clusters/one-off, event-specific details/junk the triage rules didn't catch
+~29,000 emails --> 166 clusters --> 127 (after triage) --> 13 FAQs found after manual reading of each cluster. The rest were either the same question split across clusters/one-off, event-specific details/junk the triage rules didn't catch
 Anything under 200,000 tokens RAG is not worth doing for datasets because the 6 questions can easily be handled in llm context window
 
-**Decision**: an auto-responder will still be made, but will follow strict deterministic templates like the chatbot. Questions falling under one of the 6 categories will be generated, anything else escalated will require human eyes. Create a log table to potentially find new FAQs. 
+**Decision**: an auto-responder will still be made, but will follow strict deterministic templates like the chatbot. Questions falling under one of the 13 categories will be generated, anything else escalated will require human eyes. Create a log table to potentially find new FAQs. 
 
 The planned Stage 5–6 design is kept in faq_plan.md for reference.
 
