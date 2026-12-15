@@ -30,3 +30,9 @@ Done on a separate worktree named `faq-mining-pipeline-refactor`
 - CI wrote .github/workflows/ci/yml --> ruff check . , ruff format --check . , and pytest -q 
     - Created status badge from Actions tab on github 
     - New ruleset for main that requires these to tests to pass before merging  
+
+### Chunk 3:
+- atomic writes
+
+### Chunk 4:
+- 

@@ -2,6 +2,8 @@ data/
 *.mbox
 *.npy
 
+*.DS_Store
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -225,3 +227,5 @@ __marimo__/
 
 # macOS Finder metadata
 .DS_Store
+CLAUDE.md
+notes.md
