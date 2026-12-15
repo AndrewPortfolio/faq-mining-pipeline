@@ -135,6 +135,12 @@ button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--series-1); }
 .toolbar button { padding: 5px 12px; border: 0; border-radius: 6px; background: none; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .toolbar button:hover { background: var(--hover); }
 .toolbar button[aria-pressed="true"] { background: var(--series-1-soft); box-shadow: inset 0 0 0 1px var(--series-1); font-weight: 600; }
+
+/* Light/dark switch: pressed means the page is dark, whether the system or the button made it so */
+.hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.theme-toggle { padding: 4px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); font-size: 13px; font-weight: 500; cursor: pointer; }
+.theme-toggle:hover { background: var(--hover); }
+.theme-toggle[aria-pressed="true"] { background: var(--series-1-soft); box-shadow: inset 0 0 0 1px var(--series-1); }
 .status { min-height: 1.45em; margin: 0; color: var(--text-secondary); font-size: 13px; }
 .map-wrap { position: relative; }
 canvas { display: block; width: 100%; cursor: crosshair; touch-action: manipulation; }
@@ -222,6 +228,7 @@ html.preview main {
   padding: 28px 32px;
 }
 html.preview main > :not(.hero):not(#map-card) { display: none; }
+html.preview .theme-toggle { display: none; }
 html.preview h1 { font-size: 34px; }
 html.preview .lede { font-size: 15px; }
 /* the card keeps the start and the end of the pipeline: emails, clusters and FAQs */
@@ -234,7 +241,10 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
 <body class="viz-root">
 <main>
   <header class="hero">
-    <p class="eyebrow">FAQ mining · a lion dance business's inbox</p>
+    <div class="hero-top">
+      <p class="eyebrow">FAQ mining · a lion dance business's inbox</p>
+      <button type="button" class="theme-toggle" id="theme-toggle">Dark mode</button>
+    </div>
     <h1>What 29,000 emails were really about</h1>
     <p class="lede" id="lede"></p>
     <ol class="steps" id="steps" aria-label="From inbox to topics"></ol>
@@ -822,9 +832,40 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
 
   let resizing = 0;
   window.addEventListener("resize", () => { cancelAnimationFrame(resizing); resizing = requestAnimationFrame(layout); });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
   layout();
   select(null);  // sets the status line and every toggle's aria-pressed
+
+  // Light/dark switch. data-theme on <html> overrides the system setting (the CSS at the top reads it);
+  // ?theme=light|dark sets it before this runs, which is how preview.png gets the light page
+  const themeButton = byId("theme-toggle");
+  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function currentTheme() {
+    return document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light");
+  }
+  function showTheme() {
+    themeButton.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+  }
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    showTheme();
+    draw();  // the canvas copied its colours when it last drew, so it only changes on a redraw
+  }
+  systemDark.addEventListener("change", () => { showTheme(); draw(); });
+  showTheme();
+
+  themeButton.addEventListener("click", () => {
+    const theme = currentTheme();
+    if (theme === "dark") {
+      applyTheme("light");
+    } else {
+      applyTheme("dark");
+    }
+    localStorage.setItem("theme", currentTheme());
+  });
+  const saved = localStorage.getItem("theme");
+  if (saved && !params.has("theme")) {
+    applyTheme(saved);
+  }
 })();
 </script>
 </body>
