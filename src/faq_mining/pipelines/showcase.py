@@ -42,7 +42,7 @@ FAQ_COLUMNS = ["faq", "topic", "question"]
 MAX_LABEL = 32  # characters; a longer label covers too much of the map
 
 # (name, kind, what it covers) in the order the page lists them
-# Noise is greyed out on the map and listed under "What we filtered out" instead of in the theme bars
+# Noise is greyed out on the map and listed under "What I filtered out" instead of in the theme bars
 THEMES = [
     ("Booking & availability", "topic", "Open dates, booking, follow-ups"),
     ("Pricing & payments", "topic", "Quotes, fees, deposits, ways to pay"),

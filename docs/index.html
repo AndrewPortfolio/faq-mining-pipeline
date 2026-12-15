@@ -156,7 +156,7 @@ canvas { display: block; width: 100%; cursor: crosshair; touch-action: manipulat
 .tip strong { display: block; color: var(--text-primary); font-size: 13.5px; }
 .tip span { display: block; color: var(--text-secondary); }
 
-/* What we filtered out */
+/* What I filtered out */
 .noise-group + .noise-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grid); }
 .noise-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .noise-group > .note { margin-top: 2px; }
@@ -276,7 +276,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
   </section>
 
   <section class="card" aria-labelledby="noise-title">
-    <h2 id="noise-title">What we filtered out</h2>
+    <h2 id="noise-title">What I filtered out</h2>
     <p class="hint" id="noise-lede"></p>
     <div id="noise"></div>
   </section>
@@ -462,7 +462,7 @@ html.preview #map-card > :not(.map-wrap) { display: none; }
     aria: `${plural(t.n_clusters, "cluster", "clusters")}, ${fmt(t.n_chunks)} messages, ${share(t.n_chunks, topicChunks)}% of the ${fmt(topicChunks)} in real topics`,
   })));
 
-  // What we filtered out
+  // What I filtered out
   const caught = (kind) => noise.filter((c) => c.caught === kind).length;
   byId("noise-lede").textContent =
     `Triage rules skipped ${plural(caught("rule"), "cluster", "clusters")} and hand review set aside ${fmt(caught("flagged") + caught("hand"))} more. ` +
