@@ -97,8 +97,8 @@ one per input shard. Each row is one chunk: its text, its email's `id`/`thrid`/`
   `num_ctx 8192` is ignored), and Ollama silently cuts longer input by default, so every request
   sends `truncate: false`: an overflow comes back as an error and that chunk is split in half instead.
 - **Task prefixes:** the model is trained with them, and the same text embeds differently under each,
-  so each task is its own vector set: `--task clustering` (default, for Stage 3) and
-  `--task search_document` (the RAG index). The responder adds `search_query:` to incoming messages.
+  so each task is its own vector set. Only `--task clustering` (the default, for Stage 3) is used:
+  `--task search_document` was for a RAG index, which was dropped (see Result).
 - **Chunks:** ~300 words, split at paragraphs, then sentences, then words, so most emails stay one
   chunk. A chunk with fewer than 3 real words once its `<ENTITY>` tags are gone is skipped. Only the
   body is embedded: most subjects are `Re:` threads or form templates.
@@ -122,13 +122,13 @@ one per input shard. Each row is one chunk: its text, its email's `id`/`thrid`/`
 ### Stage 2 workflow
 1. `ollama pull nomic-embed-text` (once), with Ollama running
 2. `python src/embed.py` — clustering vectors (~8 min on an M4)
-3. `python src/embed.py --task search_document` — RAG vectors (same chunks, same `chunk_id`s)
 
 
 ## Stage 2b: Test Holdout
-Unseen test data for choosing the production embedding model. About a tenth of all threads are held out by a seeded
+Unseen test data, set aside to pick the embedding model for a RAG responder. RAG was dropped (see Result), so that
+test never ran, but the split is still in place. About a tenth of all threads are held out by a seeded
 sha256 of `thrid` (`faq_mining/utils/holdout_split.py`), and Stage 2 never embeds them. Nothing built later (clusters,
-triage, FAQs, the RAG index) can see them, with no filter for any stage to forget. They also have no cluster IDs, so
+triage, FAQs) can see them, with no filter for any stage to forget. They also have no cluster IDs, so
 labeling them can't lean toward nomic's view of the data. `faq_mining/pipelines/holdout.py` has two commands, both
 reading `data/redacted/`, the only place the held-out threads are:
 
@@ -147,7 +147,8 @@ reading `data/redacted/`, the only place the held-out threads are:
     topics that end up with too few.
   - **Written once:** a rerun won't overwrite it. `--force` rewrites it, which is only safe before labeling starts.
   - **Never** copy a `labels.csv` text into an FAQ's phrasings: that hands the model its own test.
-- **Scoring** (Stage 5) reports openers and follow-ups apart, since a follow-up can lean on context it doesn't hold.
+- **Scoring** was planned for Stage 5, dropped with RAG: it would have reported openers and follow-ups apart, since a
+  follow-up can lean on context it doesn't hold.
 
 ### Stage 2b workflow
 1. After every Stage 2 re-embed (the first one after the split needs `--force`), recluster and retriage, then
@@ -156,6 +157,8 @@ reading `data/redacted/`, the only place the held-out threads are:
    `PYTHONPATH=src .venv/bin/python -m faq_mining.pipelines.holdout queries` (~3 s). On today's data: 732 held-out
    threads give 376 rows, after 80 near-duplicates.
 3. Label `faq` in `labels.csv` from the top: an FAQ entry, `none` (no FAQ answers it), or `skip` (not a real question).
+
+Steps 2 and 3 were for the dropped model test.
 
 
 ## Stage 3: UMAP + HDBSCAN Clusters
@@ -188,9 +191,9 @@ pynndescent; numpy is unchanged).
 2. `python src/cluster.py` — defaults gave 166 clusters with 31.5% noise (~25 s, including the map's UMAP run)
 3. `data/clusters/clusters.html` shows the overview of the clusters and `data/clusters/report.txt` contains what each cluster says
 
-[![FAQ clusters: the 20 biggest clusters and a map of every chunk](docs/clusters.png)](https://andrewportfolio.github.io/faq-mining-pipeline/clusters.html)
+[![Results page: the 13 FAQs on a map of all 166 clusters](preview.png)](https://andrewportfolio.github.io/faq-mining-pipeline/)
 
-*Click the image for the interactive version: hover or click a cluster on the map, or open the table of all clusters.*
+*Click the image for the interactive results page. It labels clusters by topic instead of showing raw top terms.*
 
 
 ## Stage 4: Noise Triage
