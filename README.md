@@ -8,7 +8,7 @@ Finds a small business's FAQs in its email archive, redacting PII before anythin
 
 Python · Presidio · spaCy · Ollama (nomic-embed-text) · UMAP · HDBSCAN
 
-[![Cluster map](docs/clusters.png)](https://andrewportfolio.github.io/faq-mining-pipeline/clusters.html)
+[![Results page: the 13 FAQs on a map of all 166 clusters](docs/preview.png)](https://andrewportfolio.github.io/faq-mining-pipeline/)
 
 ## Key decisions
 - **Fail-closed PII gate:** any email with a leftover phone number, email address, URL or @handle is quarantined
