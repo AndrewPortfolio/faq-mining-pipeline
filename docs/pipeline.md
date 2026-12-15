@@ -218,14 +218,14 @@ review, or noise to skip. Writes to `data/faqs/`. Nothing is deleted: a skipped 
 
 ### Stage 4 workflow
 1. `python src/triage.py` after every `cluster.py` run (~4 s). The current run gives 127 FAQ candidates, 26 to review,
-   19 skipped. Known gap: a 255-chunk "sorry / thanks / yes" cluster passes as a candidate, because 23% of its chunks
+   13 skipped. Known gap: a 255-chunk "sorry / thanks / yes" cluster passes as a candidate, because 23% of its chunks
    ask a question.
 2. Read `candidates.txt` to name FAQs, and `read_by_hand.txt` for the Vietnamese ones.
 
 
 ## Result 
 ~29,000 emails --> 166 clusters --> 127 (after triage) --> 13 FAQs found after manual reading of each cluster. The rest were either the same question split across clusters/one-off, event-specific details/junk the triage rules didn't catch
-Anything under 200,000 tokens RAG is not worth doing for datasets because the 6 questions can easily be handled in llm context window
+Anything under 200,000 tokens RAG is not worth doing for datasets because the 13 questions can easily be handled in llm context window
 
 **Decision**: an auto-responder will still be made, but will follow strict deterministic templates like the chatbot. Questions falling under one of the 13 categories will be generated, anything else escalated will require human eyes. Create a log table to potentially find new FAQs. 
 
